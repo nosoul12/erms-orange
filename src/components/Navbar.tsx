@@ -21,7 +21,7 @@ const reportCategories = [
   "Hospitality and Tourism",
   "Logistics",
   "Manufacturing Products and Services",
-  "Packaging",
+  "Packaging Market Research",
   "Professional and Commercial Services",
   "Real Estate and Construction",
   "Retail",

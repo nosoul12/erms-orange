@@ -1,18 +1,31 @@
-import { NextResponse } from "next/server";
+// src/app/api/contacts/route.ts
+import { NextResponse, NextRequest } from "next/server";
 
-export async function POST(request: Request) {
+export async function POST(req: NextRequest) {
   try {
-    const data = await request.json();
+    const body = await req.json();
+    const backendUrl = `${process.env.BACKEND_API_URL}/contacts`;
 
-    // Example: handle form data
-    console.log("Contact form submitted:", data);
+    const res = await fetch(backendUrl, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(body),
+    });
 
-    // You can integrate MongoDB, SendGrid, or Nodemailer here
-    return NextResponse.json({ success: true, message: "Message received!" });
+    const data = await res.json();
+
+    if (!res.ok) {
+      // Forward the backend error message
+      return NextResponse.json(data, { status: res.status });
+    }
+
+    return NextResponse.json(data);
   } catch (error) {
-    console.error("Error handling contact request:", error);
+    console.error(error);
     return NextResponse.json(
-      { success: false, message: "Something went wrong." },
+      { success: false, message: "Internal server error" },
       { status: 500 }
     );
   }

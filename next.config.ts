@@ -10,12 +10,6 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  // Enable static exports
-  output: "export",
-  // Disable server components for now
-  experimental: {
-    appDir: true,
-  },
 };
 
 export default nextConfig;
