@@ -1,13 +1,13 @@
-// ✅ src/app/reports/[slug]/page.tsx
 import Link from "next/link";
 
 export default async function ReportDetailPage({
   params,
 }: {
-  params: { slug: string };
+  params: { slug: string } | Promise<{ slug: string }>;
 }) {
-  // ✅ Direct destructure (no need for Promise in Next.js 15)
-  const { slug } = params;
+  // ✅ Support both sync and async param forms (Next.js 15 compatibility)
+  const resolvedParams = await Promise.resolve(params);
+  const { slug } = resolvedParams;
 
   const baseUrl =
     process.env.NEXT_PUBLIC_BACKEND_URL ||
@@ -17,7 +17,7 @@ export default async function ReportDetailPage({
 
   try {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 10000); // ⏱ timeout safety
+    const timeout = setTimeout(() => controller.abort(), 10000);
 
     const res = await fetch(`${baseUrl}/reports/${slug}`, {
       cache: "no-store",
@@ -37,28 +37,27 @@ export default async function ReportDetailPage({
     console.error("❌ Fetch error:", err);
   }
 
-  // ✅ Defensive guard for missing or invalid data
   if (!reportData?.success || !reportData?.data) {
     return (
       <div className="p-10 text-center text-red-500">
         <h2 className="text-xl font-semibold mb-2">Report not found</h2>
-        <p>Backend might be sleeping or the slug doesn’t exist.</p>
-        <Link href="/reports" className="text-orange-600 hover:underline mt-4 block">
+        <p>Backend might be sleeping or slug not found.</p>
+        <Link
+          href="/reports"
+          className="text-orange-600 hover:underline mt-4 block"
+        >
           ← Back to Reports
         </Link>
       </div>
     );
   }
 
-  // ✅ Extract actual report
   const report = reportData.data;
 
   return (
     <div className="max-w-7xl mx-auto px-6 py-12">
-      {/* Title */}
       <h1 className="text-3xl font-bold mb-8 mt-25">{report.title}</h1>
 
-      {/* Image */}
       {report.imageUrl && (
         <div className="overflow-hidden rounded-2xl shadow-md mb-8">
           <img
@@ -69,44 +68,42 @@ export default async function ReportDetailPage({
         </div>
       )}
 
-      {/* Description */}
       {report.description && (
         <p className="text-gray-700 text-lg leading-relaxed mb-10">
           {report.description}
         </p>
       )}
 
-      {/* Key Highlights */}
-      {Array.isArray(report.keyHighlights) && report.keyHighlights.length > 0 && (
-        <div className="mb-10">
-          <h2 className="text-2xl font-semibold text-orange-600 mb-3 flex items-center gap-2">
-            <span className="h-2 w-2 bg-orange-500 rounded-full"></span>
-            Key Highlights
-          </h2>
-          <ul className="list-disc list-inside space-y-2 text-gray-800 text-base">
-            {report.keyHighlights.map((item: string, idx: number) => (
-              <li key={idx}>{item}</li>
-            ))}
-          </ul>
-        </div>
-      )}
+      {Array.isArray(report.keyHighlights) &&
+        report.keyHighlights.length > 0 && (
+          <div className="mb-10">
+            <h2 className="text-2xl font-semibold text-orange-600 mb-3 flex items-center gap-2">
+              <span className="h-2 w-2 bg-orange-500 rounded-full"></span>
+              Key Highlights
+            </h2>
+            <ul className="list-disc list-inside space-y-2 text-gray-800 text-base">
+              {report.keyHighlights.map((item: string, idx: number) => (
+                <li key={idx}>{item}</li>
+              ))}
+            </ul>
+          </div>
+        )}
 
-      {/* Table of Contents */}
-      {Array.isArray(report.tableOfContent) && report.tableOfContent.length > 0 && (
-        <div className="mb-10">
-          <h2 className="text-2xl font-semibold text-orange-600 mb-3 flex items-center gap-2">
-            <span className="h-2 w-2 bg-orange-500 rounded-full"></span>
-            Table of Contents
-          </h2>
-          <ul className="list-decimal list-inside space-y-2 text-gray-800 text-base">
-            {report.tableOfContent.map((item: string, idx: number) => (
-              <li key={idx}>{item}</li>
-            ))}
-          </ul>
-        </div>
-      )}
+      {Array.isArray(report.tableOfContent) &&
+        report.tableOfContent.length > 0 && (
+          <div className="mb-10">
+            <h2 className="text-2xl font-semibold text-orange-600 mb-3 flex items-center gap-2">
+              <span className="h-2 w-2 bg-orange-500 rounded-full"></span>
+              Table of Contents
+            </h2>
+            <ul className="list-decimal list-inside space-y-2 text-gray-800 text-base">
+              {report.tableOfContent.map((item: string, idx: number) => (
+                <li key={idx}>{item}</li>
+              ))}
+            </ul>
+          </div>
+        )}
 
-      {/* Report Info */}
       <div className="bg-gradient-to-r from-orange-50 via-pink-50 to-orange-50 border border-orange-200 rounded-2xl shadow-sm p-6 hover:shadow-md transition-all duration-300">
         <p className="text-xl font-semibold text-orange-700 mb-1">
           Price: ₹{report.price || "N/A"}
