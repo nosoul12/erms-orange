@@ -1,4 +1,3 @@
-// ✅ src/app/contact/page.tsx
 "use client";
 
 import { useState, useEffect } from "react";
@@ -12,8 +11,9 @@ export default function ContactPage() {
   });
   const [status, setStatus] = useState("");
   const [mounted, setMounted] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-  // ✅ ensure form only renders on client after hydration
+  // ✅ Ensure form only renders on client after hydration
   useEffect(() => {
     setMounted(true);
   }, []);
@@ -27,95 +27,124 @@ export default function ContactPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setStatus("Sending...");
+    setStatus("");
+    setLoading(true);
 
     try {
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/contacts`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(formData),
-        }
-      );
+      const baseUrl =
+        process.env.NEXT_PUBLIC_BACKEND_URL ||
+        "https://erms-backend-tp8f.onrender.com/api";
+
+      const res = await fetch(`${baseUrl}/contacts`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
 
       const data = await res.json();
 
-      if (data.success) {
-        setStatus("Message sent successfully!");
+      if (res.ok && data.success) {
+        setStatus("✅ Message sent successfully!");
         setFormData({ name: "", email: "", subject: "", message: "" });
       } else {
-        setStatus(`Error: ${data.message}`);
+        setStatus(`❌ ${data.message || "Failed to send message."}`);
       }
     } catch (err) {
-      setStatus("Network error. Please try again.");
+      console.error("❌ Network error:", err);
+      setStatus("⚠️ Network error. Please try again.");
+    } finally {
+      setLoading(false);
     }
   };
 
-  // ✅ Avoid hydration mismatch: don’t render form until client mounts
+  // ✅ Avoid hydration mismatch
   if (!mounted) return null;
 
   return (
-    <div className="p-6 max-w-md mx-auto">
-      <h1 className="text-2xl font-semibold mb-4">Contact Us</h1>
-      <form onSubmit={handleSubmit} className="space-y-4">
+    <div className="p-6 max-w-xl mx-auto bg-white rounded-2xl shadow-sm border border-gray-100 mt-30 mb-10">
+      <h1 className="text-3xl font-bold mb-6 text-gray-900 text-center">
+        Contact Us
+      </h1>
+
+      <form onSubmit={handleSubmit} className="space-y-5">
         <div>
-          <label className="block mb-1 font-medium">Name</label>
+          <label className="block mb-1 font-medium text-gray-700">Name</label>
           <input
             type="text"
             name="name"
             value={formData.name}
             onChange={handleChange}
             required
-            className="w-full border rounded p-2"
+            className="w-full border border-gray-300 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
           />
         </div>
 
         <div>
-          <label className="block mb-1 font-medium">Email</label>
+          <label className="block mb-1 font-medium text-gray-700">Email</label>
           <input
             type="email"
             name="email"
             value={formData.email}
             onChange={handleChange}
             required
-            className="w-full border rounded p-2"
+            className="w-full border border-gray-300 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
           />
         </div>
 
         <div>
-          <label className="block mb-1 font-medium">Subject</label>
+          <label className="block mb-1 font-medium text-gray-700">
+            Subject
+          </label>
           <input
             type="text"
             name="subject"
             value={formData.subject}
             onChange={handleChange}
             required
-            className="w-full border rounded p-2"
+            className="w-full border border-gray-300 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
           />
         </div>
 
         <div>
-          <label className="block mb-1 font-medium">Message</label>
+          <label className="block mb-1 font-medium text-gray-700">
+            Message
+          </label>
           <textarea
             name="message"
             value={formData.message}
             onChange={handleChange}
             required
-            className="w-full border rounded p-2"
             rows={4}
+            className="w-full border border-gray-300 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
           />
         </div>
 
         <button
           type="submit"
-          className="bg-orange-600 text-white px-4 py-2 rounded hover:bg-orange-700 transition"
+          disabled={loading}
+          className={`w-full bg-orange-600 text-white py-2 rounded-lg font-medium transition-all ${
+            loading
+              ? "opacity-70 cursor-not-allowed"
+              : "hover:bg-orange-700 active:scale-[0.98]"
+          }`}
         >
-          Submit
+          {loading ? "Sending..." : "Submit"}
         </button>
       </form>
 
-      {status && <p className="mt-3 text-sm text-gray-700">{status}</p>}
+      {status && (
+        <p
+          className={`mt-4 text-center text-sm ${
+            status.includes("✅")
+              ? "text-green-600"
+              : status.includes("⚠️")
+              ? "text-yellow-600"
+              : "text-red-600"
+          }`}
+        >
+          {status}
+        </p>
+      )}
     </div>
   );
 }

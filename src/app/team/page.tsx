@@ -37,8 +37,8 @@ export default function TeamPage() {
   return (
     <>
       {/* ===== HERO / HEADER ===== */}
-      <section className="bg-gradient-to-b from-orange-100 via-white to-white py-24 text-center">
-        <div className="max-w-4xl mx-auto px-6">
+      <section className="bg-gradient-to-b from-orange-100 via-white to-white py-24 text-center ">
+        <div className="max-w-7xl mx-auto px-6 py-6">
           <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
             Meet Our <span className="text-orange-600">Team</span>
           </h1>
